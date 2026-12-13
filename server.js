@@ -11,10 +11,14 @@ const JWT_SECRET = 'super_secret_ecommerce_key_2026';
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Initialize SQLite Database
-const db = new sqlite3.Database('./ecommerce.db', (err) => {
+// Initialize SQLite Database (/tmp on Vercel, local file otherwise)
+const dbPath = process.env.VERCEL
+  ? path.join('/tmp', 'ecommerce.db')
+  : path.join(__dirname, 'ecommerce.db');
+
+const db = new sqlite3.Database(dbPath, (err) => {
   if (err) console.error('Database connection error:', err.message);
-  else console.log('Connected to SQLite database.');
+  else console.log('Connected to SQLite database at:', dbPath);
 });
 
 // Create Tables & Seed Initial Products
